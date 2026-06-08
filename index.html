@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>종묘제례악 악기 탐험대</title>
+    <style>
+        :root {
+            --primary-color: #8A2526; 
+            --accent-color: #2D5A27;  
+            --bg-color: #F9F6EE;      
+        }
+
+        body {
+            font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        header {
+            text-align: center;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 25px 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 { margin: 0 0 10px 0; font-size: 1.8rem; }
+        header p { margin: 0 0 15px 0; font-size: 1rem; opacity: 0.9; }
+
+        .mode-buttons button {
+            font-size: 1rem; padding: 10px 20px; margin: 5px;
+            border: none; border-radius: 20px; cursor: pointer;
+            background-color: rgba(255,255,255,0.3); color: white;
+            transition: all 0.3s; font-weight: bold;
+        }
+
+        .mode-buttons button.active, .mode-buttons button:hover {
+            background-color: white; color: var(--primary-color);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        main { max-width: 800px; margin: 20px auto; padding: 10px; }
+        .mode-section { background: white; border-radius: 12px; padding: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.06); }
+        .hidden { display: none !important; }
+        .instructions { text-align: center; font-weight: bold; color: var(--accent-color); margin-bottom: 20px; font-size: 1.05rem; }
+
+        .map-container {
+            position: relative; width: 100%; max-width: 650px;
+            margin: 0 auto; border: 2px solid #ddd; border-radius: 8px;
+            overflow: hidden; background-color: #fff;
+        }
+
+        .main-map { width: 100%; display: block; height: auto; }
+
+        .clickable-area {
+            position: absolute; border: 2px dashed rgba(138, 37, 38, 0.4);
+            background-color: rgba(138, 37, 38, 0.1); cursor: pointer;
+            border-radius: 4px; display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .clickable-area span {
+            font-size: 11px; background: rgba(255,255,255,0.85);
+            padding: 2px 5px; border-radius: 3px; font-weight: bold;
+            color: var(--primary-color); white-space: nowrap;
+        }
+
+        .clickable-area:hover {
+            border-color: var(--primary-color); background-color: rgba(138, 37, 38, 0.35);
+            transform: scale(1.05); z-index: 10;
+        }
+
+        .info-box {
+            margin-top: 25px; padding: 20px; border-left: 5px solid var(--primary-color);
+            background-color: #fcfbfa; border-radius: 0 8px 8px 0; min-height: 80px;
+        }
+
+        .info-box h3 { margin: 0 0 10px 0; color: var(--primary-color); }
+        .info-box p { margin: 0; color: #555; }
+
+        .quiz-progress { font-size: 1.1rem; font-weight: bold; text-align: center; margin-bottom: 15px; color: var(--primary-color); }
+        .audio-box { text-align: center; margin: 20px 0; }
+
+        #btn-play-quiz {
+            font-size: 1.2rem; padding: 15px 35px; background-color: var(--accent-color);
+            color: white; border: none; border-radius: 30px; cursor: pointer;
+            font-weight: bold; box-shadow: 0 4px 10px rgba(45,90,39,0.3); transition: all 0.2s;
+        }
+
+        #btn-play-quiz:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(45,90,39,0.4); }
+        .audio-notice { font-size: 0.85rem; color: #666; margin-top: 8px; }
+
+        .hint-container { text-align: center; margin: 15px 0; }
+        .btn-hint { background: #666; color: white; border: none; padding: 6px 14px; margin: 0 5px; border-radius: 4px; cursor: pointer; font-size: 0.9rem; }
+        .btn-hint:hover { background: #444; }
+        .hint-text { margin-top: 10px; color: #d32f2f; font-weight: bold; min-height: 24px; font-size: 0.95rem; }
+
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
+        .btn-option { padding: 16px; font-size: 1.1rem; background: white; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; font-weight: bold; transition: all 0.2s; }
+        .btn-option:hover { border-color: var(--primary-color); background-color: rgba(138,37,38,0.05); color: var(--primary-color); }
+
+        .feedback-box { margin-top: 20px; padding: 15px; text-align: center; font-size: 1.2rem; font-weight: bold; border-radius: 8px; }
+        .feedback-box.correct { background-color: #E8F5E9; color: #2E7D32; }
+        .feedback-box.incorrect { background-color: #FFEBEE; color: #C62828; }
+
+        #btn-next { display: block; width: 100%; margin-top: 20px; padding: 14px; background-color: var(--primary-color); color: white; border: none; border-radius: 8px; font-size: 1.1rem; font-weight: bold; cursor: pointer; }
+
+        .result-box { text-align: center; padding: 30px 20px; }
+        .result-score { font-size: 2.5rem; color: var(--primary-color); font-weight: bold; margin: 15px 0; }
+        .result-rank { font-size: 1.4rem; margin-bottom: 25px; font-weight: bold; color: var(--accent-color); }
+
+        .incorrect-notebook { text-align: left; background: #f9f9f9; padding: 20px; border-radius: 8px; margin-bottom: 25px; border: 1px solid #eee; }
+        .incorrect-notebook h3 { margin: 0 0 10px 0; color: #c62828; border-bottom: 2px solid #ffcdd2; padding-bottom: 5px; }
+        .incorrect-notebook ul { padding-left: 20px; margin: 0; }
+        .incorrect-notebook li { margin-bottom: 10px; }
+
+        .btn-restart { width: 100%; padding: 14px; background-color: #333; color: white; border: none; border-radius: 8px; font-size: 1.1rem; font-weight: bold; cursor: pointer; }
+        .btn-restart:hover { background-color: #111; }
+        footer { text-align: center; padding: 20px 10px; font-size: 0.85rem; color: #777; margin-top: 40px; border-top: 1px solid #ddd; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🥁 종묘제례악 악기 탐험대 🪕</h1>
+        <p>초등학교 5학년 음악 - 전통의 소리를 듣고 위대한 악기를 찾아보세요!</p>
+        <div class="mode-buttons">
+            <button id="btn-explore" class="active" onclick="switchMode('explore')">1단계: 악기 탐험</button>
+            <button id="btn-quiz" onclick="switchMode('quiz')">2단계: 청음 퀴즈</button>
+        </div>
+    </header>
+
+    <main>
+        <section id="explore-section" class="mode-section">
+            <div class="instructions">💡 배치도 위의 악기를 클릭하면 맑고 아름다운 전통 소리가 흘러나옵니다!</div>
+            <div class="map-container">
+                <!-- 이미지 주소도 온라인 웹 링크로 직접 연결했습니다! -->
+                <img src="https://raw.githubusercontent.com/tastytreatsboot/jongmyo/main/image_b3b521.jpg" alt="종묘제례악 배치도" class="main-map">
+                
+                <div class="clickable-area" style="top: 22%; left: 35%; width: 7%; height: 9%;" onclick="playInstrument('bak')"><span>박</span></div>
+                <div class="clickable-area" style="top: 22%; left: 63%; width: 8%; height: 9%;" onclick="playInstrument('ajaeng')"><span>아쟁</span></div>
+                <div class="clickable-area" style="top: 31%; left: 27%; width: 10%; height: 6%;" onclick="playInstrument('daegeum')"><span>대금</span></div>
+                <div class="clickable-area" style="top: 61%; left: 14%; width: 7%; height: 10%;" onclick="playInstrument('jingo')"><span>진고</span></div>
+                <div class="clickable-area" style="top: 72%; left: 40%; width: 6%; height: 9%;" onclick="playInstrument('taepyeongso')"><span>태평소</span></div>
+                <div class="clickable-area" style="top: 40%; left: 19%; width: 6%; height: 8%;" onclick="playInstrument('chuk')"><span>축</span></div>
+                <div class="clickable-area" style="top: 36%; left: 23%; width: 7%; height: 11%;" onclick="playInstrument('banghyang')"><span>방향</span></div>
+                <div class="clickable-area" style="top: 36%; left: 31%; width: 7%; height: 11%;" onclick="playInstrument('pyeongyeong')"><span>편경</span></div>
+                <div class="clickable-area" style="top: 36%; left: 66%; width: 7%; height: 11%;" onclick="playInstrument('pyenjong')"><span>편종</span></div>
+            </div>
+            
+            <div id="instrument-info" class="info-box">
+                <h3>악기를 선택해 주세요</h3>
+                <p>알고 싶은 악기를 위 배치도에서 누르면 설명과 함께 아름다운 전통 오디오가 재생됩니다.</p>
+            </div>
+        </section>
+
+        <section id="quiz-section" class="mode-section hidden">
+            <div id="quiz-play-area">
+                <div class="quiz-progress">🎯 형성 평가 문제: <span id="current-question-num">1</span> / 5</div>
+                
+                <div class="audio-box">
+                    <button id="btn-play-quiz" onclick="playQuizAudio()">🎵 문제 소리 듣기 (최대 25초)</button>
+                    <p class="audio-notice">※ 소리가 재생되는 도중에도 언제든지 정답을 고를 수 있습니다.</p>
+                </div>
+
+                <div class="hint-container">
+                    <button id="btn-hint-1" class="btn-hint" onclick="revealHint(1)">힌트 1 보기</button>
+                    <button id="btn-hint-2" class="btn-hint" onclick="revealHint(2)">힌트 2 보기</button>
+                    <div id="hint-text" class="hint-text"></div>
+                </div>
+
+                <div id="quiz-options" class="options-grid"></div>
+
+                <div id="quiz-feedback" class="feedback-box hidden"></div>
+                <button id="btn-next" class="hidden" onclick="nextQuestion()">다음 문제로 이동 ➡️</button>
+            </div>
+
+            <div id="result-container" class="result-box hidden">
+                <h2>🎉 탐험 결과 피드백</h2>
+                <div id="result-score" class="result-score">0 / 5</div>
+                <div id="result-rank" class="result-rank">종묘제례악 탐험가</div>
+                
+                <div class="incorrect-notebook">
+                    <h3>❌ 맞춤형 오답 노트</h3>
+                    <p>틀린 악기는 해설을 읽어보고, 위 1단계 탐험 탭에서 소리를 다시 들어보세요!</p>
+                    <ul id="incorrect-list"></ul>
+                </div>
+                <button class="btn-restart" onclick="restartQuiz()">다시 도전하기 🔄</button>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 초등 음악 교육과정 연계형 교구 - 종묘제례악 디지털 감상실</p>
+    </footer>
+
+    <script>
+        // 온라인 음원 매핑 테이블
+        const audioUrls = {
+            bak: "https://raw.githubusercontent.com/tastytreatsboot/jongmyo/main/sounds/bak.wav",
+            daegeum: "https://raw.githubusercontent.com/tastytreatsboot/jongmyo/main/sounds/daegeum.wav",
+            ajaeng: "https://raw.githubusercontent.com/tastytreatsboot/jongmyo/main/sounds/ajaeng.wav",
+            taepyeongso: "https://raw.githubusercontent.com/tastytreatsboot/jongmyo/main/sounds/taepyeongso.wav",
+            jingo: "https://raw.githubusercontent.com/tastytreatsboot/jongmyo/main/sounds/jingo.wav",
+            chuk: "https://raw.githubusercontent.com/tastytreatsboot/jongmyo/main/sounds/chuk.wav",
+            banghyang: "https://raw.githubusercontent.com/tastytreatsboot/jongmyo/main/sounds/banghyang.wav",
+            pyeongyeong: "https://raw.githubusercontent.com/tastytreatsboot/jongmyo/main/sounds/pyeongyeong.wav",
+            pyenjong: "https://raw.githubusercontent.com/tastytreatsboot/jongmyo/main/sounds/pyenjong.wav"
+        };
+
+        const instruments = {
+            bak: { name: "박", desc: "음악의 시작과 끝을 알리는 중요한 나무 타악기입니다. 6개의 나무 조각을 펼쳤다가 순간적으로 부딪쳐 '탁' 하고 맑고 단호한 소리를 냅니다.", hint1: "나무 조각을 엮어 만든 전통 악기입니다.", hint2: "음악을 시작할 때 1번, 끝날 때 3번 '탁!' 치는 악기입니다." },
+            daegeum: { name: "대금", desc: "대나무로 만든 가로로 부는 관악기입니다. 갈대청의 고유한 울림이 더해져 깊고 맑으면서도 멀리 뻗어 나가는 애절한 소리가 특징입니다.", hint1: "대나무로 만든 대표적인 관악기(부는 악기)입니다.", hint2: "갈대의 속껍질(청)이 붙어 있어 특유의 청아한 떨림을 냅니다." },
+            ajaeng: { name: "아쟁", desc: "오동나무 몸통에 명주실 줄을 얹고, 활로 줄을 문질러 소리를 내는 현악기입니다. 낮고 묵직하며 웅장한 소리로 음악의 무게감을 더해줍니다.", hint1: "줄을 활로 문질러서 소리를 내는 마찰 현악기입니다.", hint2: "국악기 중에서 가장 깊고 낮은 베이스 소리를 담당합니다." },
+            taepyeongso: { name: "태평소", desc: "원추형 나무 관대에 황동색 나팔(동구)을 붙인 관악기입니다. 소리가 매우 강렬하고 우렁차며, 정대업 연주에서 핵심 가락을 이끕니다.", hint1: "소리가 매우 크고 시원하여 야외 연주에 자주 쓰입니다.", hint2: "날라리 혹은 태평소라고 불리는 화려한 소리의 관악기입니다." },
+            jingo: { name: "진고", desc: "종묘제례악 헌가(월대 아래 연주단)에서 쓰이는 가장 거대한 북입니다. 음악의 단락마다 쿵! 하고 가슴을 울리는 깊은 소리를 들려줍니다.", hint1: "가죽을 두드려 소리를 내는 커다란 타악기입니다.", hint2: "월대 아래(헌가)에서 음악을 시작하고 끝낼 때 신호로 치는 북입니다." },
+            chuk: { name: "축", desc: "네모난 나무 상자 안에 구멍을 뚫고 그 속의 절구를 내려쳐 소리를 내는 타악기입니다. 오직 음악의 '시작'을 알릴 때만 연주됩니다.", hint1: "나무 상자와 공이(방망이) 모양으로 생긴 타악기입니다.", hint2: "박과 함께 음악의 '시작'만을 알려주는 독특한 악기입니다." },
+            banghyang: { name: "방향", desc: "철판 조각들을 틀에 2단으로 매달아 두고 각퇴(망치)로 쳐서 소리를 내는 타악기입니다. 단단하고 높은 금속성 음색을 냅니다.", hint1: "쇠로 만든 16개의 철판을 때려서 소리를 냅니다.", hint2: "철판의 두께에 따라 다른 높낮이의 소리가 나는 타악기입니다." },
+            pyeongyeong: { name: "편경", desc: "ㄱ자 모양의 고운 돌(경석) 16개를 틀에 매달아 망치로 치는 타악기입니다. 날씨가 변해도 음높이가 변하지 않는 맑고 단단한 소리가 납니다.", hint1: "돌(경석)을 깎아서 만든 특별한 타악기입니다.", hint2: "맑고 은은한 돌 소리가 나며, 전통 음악의 기준 음높이가 됩니다." },
+            pyenjong: { name: "편종", desc: "청동으로 만든 16개의 종을 틀에 매달아 망치로 쳐서 연주하는 타악기입니다. 금속 특유의 웅장하면서도 길게 여운이 남는 맑은 소리가 납니다.", hint1: "쇠(청동)로 만든 종들을 매달아 놓은 악기입니다.", hint2: "종의 크기는 같지만 두께가 달라서 각각 다른 음높이를 냅니다." }
+        };
+
+        let currentAudio = null;
+        let audioTimer = null;
+
+        function playAudioFile(key) {
+            if (currentAudio) {
+                currentAudio.pause();
+                currentAudio.currentTime = 0;
+            }
+            clearTimeout(audioTimer);
+
+            currentAudio = new Audio(audioUrls[key]);
+            currentAudio.play().catch(e => console.log("음원 로딩 오류"));
+
+            audioTimer = setTimeout(() => {
+                if (currentAudio) {
+                    currentAudio.pause();
+                    currentAudio.currentTime = 0;
+                }
+            }, 25000);
+        }
+
+        function playInstrument(key) {
+            const inst = instruments[key];
+            if (!inst) return;
+
+            const infoBox = document.getElementById('instrument-info');
+            infoBox.innerHTML = `<h3>[${inst.name}]</h3><p>${inst.desc}</p>`;
+            
+            playAudioFile(key);
+        }
+
+        function switchMode(mode) {
+            if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
+            clearTimeout(audioTimer);
+
+            document.querySelectorAll('.mode-section').forEach(s => s.classList.add('hidden'));
+            document.querySelectorAll('.mode-buttons button').forEach(b => b.classList.remove('active'));
+
+            if (mode === 'explore') {
+                document.getElementById('explore-section').classList.remove('hidden');
+                document.getElementById('btn-explore').classList.add('active');
+            } else {
+                document.getElementById('quiz-section').classList.remove('hidden');
+                document.getElementById('btn-quiz').classList.add('active');
+                initQuiz();
+            }
+        }
+
+        let quizQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let incorrectAnswers = [];
+
+        function initQuiz() {
+            const keys = ['bak', 'daegeum', 'ajaeng', 'taepyeongso', 'jingo', 'chuk', 'banghyang', 'pyeongyeong', 'pyenjong'];
+            quizQuestions = keys.sort(() => Math.random() - 0.5).slice(0, 5);
+            
+            currentQuestionIndex = 0;
+            score = 0;
+            incorrectAnswers = [];
+            
+            document.getElementById('result-container').classList.add('hidden');
+            document.getElementById('quiz-play-area').classList.remove('hidden');
+            
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const currentKey = quizQuestions[currentQuestionIndex];
+            const currentInst = instruments[currentKey];
+
+            document.getElementById('current-question-num').innerText = currentQuestionIndex + 1;
+            document.getElementById('hint-text').innerText = "";
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('btn-next').classList.add('hidden');
+
+            let options = [currentInst.name];
+            let allNames = ['박', '대금', '아쟁', '태평소', '진고', '축', '방향', '편경', '편종'];
+            let otherNames = allNames.filter(name => name !== currentInst.name);
+            otherNames.sort(() => Math.random() - 0.5);
+            
+            options = options.concat(otherNames.slice(0, 3));
+            options.sort(() => Math.random() - 0.5);
+
+            const optionsGrid = document.getElementById('quiz-options');
+            optionsGrid.innerHTML = "";
+            
+            options.forEach(optName => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-option';
+                btn.innerText = optName;
+                btn.onclick = () => checkAnswer(optName, currentInst.name, currentKey);
+                optionsGrid.appendChild(btn);
+            });
+        }
+
+        function playQuizAudio() {
+            const currentKey = quizQuestions[currentQuestionIndex];
+            playAudioFile(currentKey);
+        }
+
+        function revealHint(level) {
+            const currentKey = quizQuestions[currentQuestionIndex];
+            const hintText = document.getElementById('hint-text');
+            if (level === 1) {
+                hintText.innerText = `💡 힌트 1: ${instruments[currentKey].hint1}`;
+            } else {
+                hintText.innerText = `💡 힌트 2: ${instruments[currentKey].hint2}`;
+            }
+        }
+
+        function checkAnswer(selected, correct, key) {
+            if (currentAudio) currentAudio.pause();
+            clearTimeout(audioTimer);
+
+            const feedback = document.getElementById('quiz-feedback');
+            feedback.classList.remove('hidden');
+
+            document.querySelectorAll('.btn-option').forEach(b => b.disabled = true);
+
+            if (selected === correct) {
+                feedback.className = "feedback-box correct";
+                feedback.innerText = `⭕ 정답입니다! 전통 악기의 소리를 잘 이해하고 있군요.`;
+                score++;
+            } else {
+                feedback.className = "feedback-box incorrect";
+                feedback.innerText = `❌ 아쉽습니다! 정답은 [${correct}]입니다.`;
+                incorrectAnswers.push(instruments[key]);
+            }
+            document.getElementById('btn-next').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizQuestions.length) { showQuestion(); } else { showResult(); }
+        }
+
+        function showResult() {
+            document.getElementById('quiz-play-area').classList.add('hidden');
+            const resultBox = document.getElementById('result-container');
+            resultBox.classList.remove('hidden');
+
+            document.getElementById('result-score').innerText = `${score} / 5 개 정답`;
+            
+            const rankText = document.getElementById('result-rank');
+            if (score === 5) { rankText.innerText = "🥇 완벽해요! 당신은 위대한 '종묘제례악 마스터'입니다!"; } 
+            else if (score >= 3) { rankText.innerText = "🥈 훌륭합니다! 당신은 '종묘제례악 탐험가'입니다!"; } 
+            else { rankText.innerText = "🥉 조금 더 소리에 집중해서 '다시 한 번 도전'해 보세요!"; }
+
+            const incorrectList = document.getElementById('incorrect-list');
+            incorrectList.innerHTML = "";
+            if (incorrectAnswers.length === 0) {
+                incorrectList.innerHTML = "<li>🎉 모든 문제를 다 맞혔습니다! 틀린 악기가 없습니다.</li>";
+            } else {
+                incorrectAnswers.forEach(inst => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `<strong>${inst.name}</strong>: ${inst.desc}`;
+                    incorrectList.appendChild(li);
+                });
+            }
+        }
+
+        function restartQuiz() { initQuiz(); }
+    </script>
+</body>
+</html>
